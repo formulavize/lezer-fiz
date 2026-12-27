@@ -217,11 +217,24 @@ to `main`.
 
 ## Publishing
 
-Manual, and the version in `package.json` is bumped by its own `chore:` commit.
+Manual. The version bump is not: release-please reads the conventional
+commits on `main` and keeps a release PR open that bumps `package.json`,
+writes `CHANGELOG.md` and, once merged, tags `vX.Y.Z` and cuts a GitHub
+release. Publish from that tagged commit:
 
 ```sh
 pnpm publish --access public
 ```
+
+release-please is in manifest mode (`release-please-config.json` +
+`.release-please-manifest.json`) rather than the bare `release-type: node`
+the newer sibling repos use, because this repo predates it: 2.3.3 was
+published with no git tag, and with no tag to find, release-please would have
+proposed 1.0.0. The manifest pins the last published version and
+`bootstrap-sha` names the commit 2.3.3 was published from, so the first
+release PR covers only what came after it. Both are ignored once the first
+tag exists. Do not bump `package.json` by hand any more: the manifest would
+disagree with it.
 
 `prepack` is `run-s build test`, so packing or publishing rebuilds and retests
 first — a stale `dist/` cannot be published by accident.
