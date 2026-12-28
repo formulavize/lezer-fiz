@@ -217,10 +217,43 @@ to `main`.
 
 ## Publishing
 
-Manual. The version bump is not: release-please reads the conventional
-commits on `main` and keeps a release PR open that bumps `package.json`,
-writes `CHANGELOG.md` and, once merged, tags `vX.Y.Z` and cuts a GitHub
-release. Publish from that tagged commit:
+Automated. release-please reads the conventional commits on `main` and keeps
+a release PR open that bumps `package.json`, writes `CHANGELOG.md` and, once
+merged, tags `vX.Y.Z` and cuts a GitHub release. The `publish` job in the same
+workflow (`.github/workflows/release-please.yml`) then checks out that tag and
+runs `npm stage publish --access public --provenance`.
+
+That **stages** the version rather than publishing it: it sits in the registry
+unavailable to installs until a maintainer approves it, with 2FA, so every
+release has a human in the loop:
+
+```sh
+npm stage list @formulavize/lezer-fiz
+npm stage download <stage-id>   # optional: inspect the tarball
+npm stage approve <stage-id>    # or: npm stage reject <stage-id>
+```
+
+A staged version holds its version number, so a bad stage must be rejected
+before the same version can be staged again.
+
+It is a job in that workflow, not a separate `on: release` workflow, on
+purpose: a release created with `GITHUB_TOKEN` does not trigger other
+workflows, so a `release: published` trigger would never fire for
+release-please's releases.
+
+It authenticates with npm **trusted publishing** (OIDC, `id-token: write`), so
+there is no `NPM_TOKEN` secret. `--provenance` is passed explicitly because
+`npm stage publish` defaults it to false. That needs a trusted publisher on
+npmjs.com for `@formulavize/lezer-fiz`: repository `formulavize/lezer-fiz`,
+workflow `release-please.yml`, no environment, and **"Allow npm publish" left
+unticked** — the workflow only ever runs `npm stage publish`, which is always
+allowed, and leaving direct publish off is what npm recommends. Renaming the
+workflow file breaks publishing until that setting is updated. `npm stage` is
+recent: it was verified against npm 11.19 (Node 26.7), and the job relies on
+the npm bundled with the Node 26 that `setup-node` resolves. Provenance also
+requires `repository.url` in `package.json` to keep matching the repository.
+
+A manual fallback, from the tagged commit:
 
 ```sh
 pnpm publish --access public
