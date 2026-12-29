@@ -259,15 +259,12 @@ A manual fallback, from the tagged commit:
 pnpm publish --access public
 ```
 
-release-please is in manifest mode (`release-please-config.json` +
-`.release-please-manifest.json`) rather than the bare `release-type: node`
-the newer sibling repos use, because this repo predates it: 2.3.3 was
-published with no git tag, and with no tag to find, release-please would have
-proposed 1.0.0. The manifest pins the last published version and
-`bootstrap-sha` names the commit 2.3.3 was published from, so the first
-release PR covers only what came after it. Both are ignored once the first
-tag exists. Do not bump `package.json` by hand any more: the manifest would
-disagree with it.
+release-please runs from a manifest config: `release-please-config.json`
+holds the settings and `.release-please-manifest.json` the current version,
+which each release PR bumps along with `package.json`. Do not edit either
+version by hand. `include-component-in-tag` is `false` so tags stay plain
+`vX.Y.Z`, like `v2.3.4`; manifest mode otherwise defaults to
+`lezer-fiz-vX.Y.Z`, which would not match the existing tags.
 
 `prepack` is `run-s build test`, so packing or publishing rebuilds and retests
 first — a stale `dist/` cannot be published by accident.
