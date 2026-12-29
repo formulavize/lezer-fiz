@@ -1,6 +1,6 @@
 {
   "name": "@formulavize/lezer-fiz",
-  "version": "2.3.4",
+  "version": "2.3.5",
   "description": "fiz grammar for lezer",
   "main": "dist/index.cjs",
   "type": "module",
